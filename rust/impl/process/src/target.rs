@@ -1,5 +1,7 @@
 //! What a step is run on: a workflow document, or a schedule's.
 
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::prelude::*;
 
 use crate::verified::node::str_eq;

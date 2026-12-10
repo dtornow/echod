@@ -22,6 +22,8 @@
 pub use echod_concrete_spec::state::{
     ProductionKeySpaceV as KeySpaceSpec, ProductionTimerEntryV as TimerEntrySpec,
 };
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::prelude::*;
 
 use crate::verified::text::copy_string;
@@ -428,6 +430,7 @@ impl KeySpace {
 /// The text of each key, and what a key's text says. Plain Rust: stated
 /// above, as the characters each function writes or reads.
 pub mod text {
+    use crate::prelude::*;
     use super::{TimerEntry, DEADLINE_WIDTH};
 
     /// Percent-encode anything that is not safe and stable in a key.
@@ -451,7 +454,7 @@ pub mod text {
                 if i + 2 >= bytes.len() {
                     return None;
                 }
-                let hex = std::str::from_utf8(&bytes[i + 1..i + 3]).ok()?;
+                let hex = core::str::from_utf8(&bytes[i + 1..i + 3]).ok()?;
                 out.push(u8::from_str_radix(hex, 16).ok()?);
                 i += 3;
             } else {

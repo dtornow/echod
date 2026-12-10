@@ -2,8 +2,8 @@
 
 use vstd::prelude::*;
 
-use std::fmt::Debug;
-use std::hash::Hash;
+use core::fmt::Debug;
+use core::hash::Hash;
 
 verus! {
 

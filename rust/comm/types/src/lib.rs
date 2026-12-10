@@ -9,6 +9,12 @@
 //! Every type with a string or a list has a twin, `make_spec_type`'s
 //! `…Spec`. Those views are named `A…` in `spec`, and re-exported here.
 
+#![cfg_attr(not(test), no_std)]
+
+extern crate alloc;
+
+use alloc::string::String;
+use alloc::vec::Vec;
 use vstd::contrib::{make_spec_type, self_view};
 use vstd::prelude::*;
 

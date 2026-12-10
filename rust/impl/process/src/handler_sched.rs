@@ -7,6 +7,8 @@
 //! fired it is deleted. The schedule holds its own slot the whole time and
 //! takes the origin's slot for the first commit.
 
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::prelude::*;
 
 use crate::verified::runtime::copy;

@@ -1,5 +1,7 @@
 //! Reconstruct production state from explicit inputs without executing effects.
 
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::prelude::*;
 use crate::{Config, State};
 use crate::types::{Call, DebugCall, Effect, Event, RequestEvent};

@@ -5,7 +5,8 @@
 //! construct model-specific [`Action::Inject`] and [`Action::Clock`] actions.
 //! Every choice crosses the same verified replay boundary used by checking.
 
-use std::collections::BTreeSet;
+use alloc::collections::BTreeSet;
+use alloc::vec::Vec;
 
 use super::replay::ReplayState;
 use super::{replay, Action, Certificate, Proc as ExecProc, Spec as ExecSpec};

@@ -2,6 +2,8 @@
 //! schedule goes to the schedule handler. The listing that fills the wheel
 //! lives here too: the wheel decides, the store answers come back here.
 
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::prelude::*;
 
 use crate::verified::flight::FiredKey;

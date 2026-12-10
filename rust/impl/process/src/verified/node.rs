@@ -8,9 +8,20 @@
 //! of this crate, which calls these functions in order against the bucket,
 //! and the bucket itself.
 
-use vstd::hash_map::StringHashMap;
+use alloc::collections::BTreeMap;
+use alloc::string::String;
+use alloc::vec::Vec;
+use core::cmp::Ordering;
 use vstd::prelude::*;
+#[cfg(verus_keep_ghost)]
+use vstd::std_specs::cmp::{OrdSpecImpl, PartialEqSpecImpl, PartialOrdSpecImpl};
 
+use crate::concrete::store::before;
+use super::table::Viewed;
+use super::text::text;
+
+#[cfg(verus_keep_ghost)]
+use echod_concrete_spec::handler::spec_before;
 #[cfg(verus_keep_ghost)]
 pub use super::node_spec::*;
 
@@ -44,6 +55,327 @@ pub fn fnv1a(s: &str) -> (r: u64)
         h = h.wrapping_mul(0x0000_0100_0000_01b3);
     }
     h
+}
+
+// ---------------------------------------------------------------------------
+// Ordered origin map (`BTreeMap` without `std` or `external_body`)
+// ---------------------------------------------------------------------------
+
+#[cfg_attr(not(verus_keep_ghost), derive(Clone, Debug))]
+pub struct OriginKey(pub String);
+
+#[cfg(verus_keep_ghost)]
+impl DeepView for OriginKey {
+    type V = Seq<char>;
+    open spec fn deep_view(&self) -> Seq<char> { self.0@ }
+}
+
+#[cfg(verus_keep_ghost)]
+impl View for OriginKey {
+    type V = Seq<char>;
+    open spec fn view(&self) -> Seq<char> { self.0@ }
+}
+
+pub open spec fn origin_key_order(a: Seq<char>, b: Seq<char>) -> Ordering {
+    if a == b { Ordering::Equal }
+    else if spec_before(a, b) { Ordering::Less }
+    else { Ordering::Greater }
+}
+
+proof fn origin_order_pair(a: Seq<char>, b: Seq<char>)
+    ensures
+        (origin_key_order(a, b) == Ordering::Less) == (origin_key_order(b, a) == Ordering::Greater),
+        (origin_key_order(a, b) == Ordering::Equal) == (a == b),
+{
+    use echod_concrete_spec::property_proof::{
+        lemma_before_irreflexive, lemma_before_total, lemma_before_transitive,
+    };
+    lemma_before_irreflexive(a);
+    if a != b {
+        lemma_before_total(a, b);
+    }
+    if spec_before(a, b) && spec_before(b, a) {
+        lemma_before_transitive(a, b, a);
+    }
+}
+
+proof fn origin_order_transitive(a: Seq<char>, b: Seq<char>, c: Seq<char>)
+    requires origin_key_order(a, b) == Ordering::Less, origin_key_order(b, c) == Ordering::Less,
+    ensures origin_key_order(a, c) == Ordering::Less,
+{
+    echod_concrete_spec::property_proof::lemma_before_transitive(a, b, c);
+    echod_concrete_spec::property_proof::lemma_before_irreflexive(a);
+}
+
+proof fn origin_key_obeys_order()
+    ensures vstd::laws_cmp::obeys_cmp::<OriginKey>(),
+{
+    use vstd::laws_cmp::*;
+    use vstd::laws_eq::*;
+    reveal(obeys_eq_spec_properties);
+    reveal(obeys_partial_cmp_spec_properties);
+    reveal(obeys_cmp_partial_ord);
+    reveal(obeys_cmp_ord);
+    assert forall|a: OriginKey, b: OriginKey|
+        #[trigger] origin_key_order(a.deep_view(), b.deep_view()) == Ordering::Less
+        <==> origin_key_order(b.deep_view(), a.deep_view()) == Ordering::Greater by {
+        origin_order_pair(a.deep_view(), b.deep_view());
+    };
+    assert forall|a: OriginKey, b: OriginKey, c: OriginKey|
+        #[trigger] origin_key_order(a.deep_view(), b.deep_view()) == Ordering::Less
+        && #[trigger] origin_key_order(b.deep_view(), c.deep_view()) == Ordering::Less
+        implies origin_key_order(a.deep_view(), c.deep_view()) == Ordering::Less by {
+        origin_order_transitive(a.deep_view(), b.deep_view(), c.deep_view());
+    };
+    assert forall|a: OriginKey, b: OriginKey, c: OriginKey|
+        #[trigger] origin_key_order(a.deep_view(), b.deep_view()) == Ordering::Greater
+        && #[trigger] origin_key_order(b.deep_view(), c.deep_view()) == Ordering::Greater
+        implies origin_key_order(a.deep_view(), c.deep_view()) == Ordering::Greater by {
+        origin_order_pair(b.deep_view(), a.deep_view());
+        origin_order_pair(c.deep_view(), b.deep_view());
+        origin_order_transitive(c.deep_view(), b.deep_view(), a.deep_view());
+        origin_order_pair(c.deep_view(), a.deep_view());
+    };
+}
+
+proof fn origin_key_injective()
+    ensures vstd::relations::injective(|k: OriginKey| k.deep_view()),
+{
+    let f = |k: OriginKey| k.deep_view();
+    assert forall|a: OriginKey, b: OriginKey| #[trigger] f(a) == #[trigger] f(b) implies a == b by {
+        echod_types::common::axiom_string_ext(a.0, b.0);
+    };
+}
+
+fn compare_origin_keys(a: &OriginKey, b: &OriginKey) -> (order: Ordering)
+    ensures order == origin_key_order(a.deep_view(), b.deep_view()),
+{
+    if str_eq(a.0.as_str(), b.0.as_str()) {
+        Ordering::Equal
+    } else if before(&a.0, &b.0) {
+        Ordering::Less
+    } else {
+        Ordering::Greater
+    }
+}
+
+#[cfg(verus_keep_ghost)]
+impl PartialEqSpecImpl for OriginKey {
+    open spec fn obeys_eq_spec() -> bool { true }
+    open spec fn eq_spec(&self, other: &Self) -> bool {
+        self.deep_view() == other.deep_view()
+    }
+}
+
+impl PartialEq for OriginKey {
+    fn eq(&self, other: &Self) -> (same: bool)
+        ensures same == (self.deep_view() == other.deep_view()),
+    {
+        str_eq(self.0.as_str(), other.0.as_str())
+    }
+}
+
+impl Eq for OriginKey {}
+
+#[cfg(verus_keep_ghost)]
+impl OrdSpecImpl for OriginKey {
+    open spec fn obeys_cmp_spec() -> bool { true }
+    open spec fn cmp_spec(&self, other: &Self) -> Ordering {
+        origin_key_order(self.deep_view(), other.deep_view())
+    }
+}
+
+impl Ord for OriginKey {
+    fn cmp(&self, other: &Self) -> (order: Ordering)
+        ensures order == origin_key_order(self.deep_view(), other.deep_view()),
+    {
+        compare_origin_keys(self, other)
+    }
+}
+
+#[cfg(verus_keep_ghost)]
+impl PartialOrdSpecImpl for OriginKey {
+    open spec fn obeys_partial_cmp_spec() -> bool { true }
+    open spec fn partial_cmp_spec(&self, other: &Self) -> Option<Ordering> {
+        Some(origin_key_order(self.deep_view(), other.deep_view()))
+    }
+}
+
+impl PartialOrd for OriginKey {
+    fn partial_cmp(&self, other: &Self) -> (order: Option<Ordering>)
+        ensures order == Some(origin_key_order(self.deep_view(), other.deep_view())),
+    {
+        Some(compare_origin_keys(self, other))
+    }
+}
+
+pub struct OriginMap<V> {
+    inner: BTreeMap<OriginKey, V>,
+}
+
+#[cfg(verus_keep_ghost)]
+impl<V: DeepView> View for OriginMap<V> {
+    type V = Map<Seq<char>, V::V>;
+    closed spec fn view(&self) -> Self::V {
+        self.inner.deep_view()
+    }
+}
+
+impl<V: Viewed> OriginMap<V> {
+    pub fn new() -> (m: Self)
+        ensures m@ == Map::<Seq<char>, V::V>::empty(),
+    {
+        let inner = BTreeMap::new();
+        let m = Self { inner };
+        proof {
+            vstd::std_specs::btree::lemma_btree_map_deepview_dom(m.inner);
+            assert(m@.dom() =~= Set::<Seq<char>>::empty());
+            assert(m@ =~= Map::<Seq<char>, V::V>::empty());
+        }
+        m
+    }
+
+    pub fn get(&self, o: &str) -> (r: Option<&V>)
+        ensures
+            match r {
+                Some(v) => self@.contains_key(o@) && v.deep_view() == self@[o@],
+                None => !self@.contains_key(o@),
+            },
+    {
+        let k = OriginKey(text(o));
+        proof {
+            origin_key_obeys_order();
+            origin_key_injective();
+            broadcast use vstd::std_specs::btree::group_btree_axioms;
+            vstd::std_specs::btree::lemma_btree_map_deepview_properties(self.inner);
+        }
+        let r = self.inner.get(&k);
+        proof {
+            broadcast use vstd::std_specs::btree::group_btree_axioms;
+            match r {
+                Some(v) => {
+                    assert(self.inner@.contains_key(k) && self.inner@[k] == *v);
+                    assert(self@.contains_key(o@) && self@[o@] == v.deep_view());
+                }
+                None => {
+                    assert(!self.inner@.contains_key(k));
+                    if self@.contains_key(o@) {
+                        let k2 = choose|k2: OriginKey|
+                            k2.deep_view() == o@ && #[trigger] self.inner@.contains_key(k2);
+                        echod_types::common::axiom_string_ext(k.0, k2.0);
+                        assert(k == k2);
+                    }
+                }
+            }
+        }
+        r
+    }
+
+    pub fn insert(&mut self, o: &str, v: V)
+        ensures final(self)@ == old(self)@.insert(o@, v.deep_view()),
+    {
+        let ghost before = self@;
+        let ghost old_inner = self.inner;
+        let k = OriginKey(text(o));
+        proof {
+            origin_key_obeys_order();
+            origin_key_injective();
+            broadcast use vstd::std_specs::btree::group_btree_axioms;
+        }
+        self.inner.insert(k, v);
+        proof {
+            origin_key_injective();
+            broadcast use vstd::std_specs::btree::group_btree_axioms;
+            vstd::std_specs::btree::lemma_btree_map_deepview_properties(old_inner);
+            vstd::std_specs::btree::lemma_btree_map_deepview_properties(self.inner);
+            let target = before.insert(o@, v.deep_view());
+            assert forall|s: Seq<char>| #[trigger] self@.contains_key(s) <==> target.contains_key(s) by {
+                if self@.contains_key(s) {
+                    let ks = choose|ks: OriginKey|
+                        ks.deep_view() == s && #[trigger] self.inner@.contains_key(ks);
+                    if ks != k {
+                        assert(old_inner@.contains_key(ks));
+                    }
+                }
+                if target.contains_key(s) {
+                    if s == o@ {
+                        assert(self.inner@.contains_key(k));
+                    } else {
+                        let ks = choose|ks: OriginKey|
+                            ks.deep_view() == s && #[trigger] old_inner@.contains_key(ks);
+                        assert(ks != k);
+                        assert(self.inner@.contains_key(ks));
+                    }
+                }
+            };
+            assert forall|s: Seq<char>| #[trigger] self@.contains_key(s)
+                implies self@[s] == target[s] by {
+                let ks = choose|ks: OriginKey|
+                    ks.deep_view() == s && #[trigger] self.inner@.contains_key(ks);
+                if s == o@ {
+                    echod_types::common::axiom_string_ext(ks.0, k.0);
+                    assert(ks == k);
+                    assert(self.inner@[k] == v);
+                } else {
+                    assert(ks != k);
+                    assert(old_inner@.contains_key(ks));
+                    assert(self.inner@[ks] == old_inner@[ks]);
+                }
+            };
+            assert(self@ =~= target);
+        }
+    }
+
+    pub fn remove(&mut self, o: &str)
+        ensures final(self)@ == old(self)@.remove(o@),
+    {
+        let ghost before = self@;
+        let ghost old_inner = self.inner;
+        let k = OriginKey(text(o));
+        proof {
+            origin_key_obeys_order();
+            origin_key_injective();
+            broadcast use vstd::std_specs::btree::group_btree_axioms;
+        }
+        self.inner.remove(&k);
+        proof {
+            origin_key_injective();
+            broadcast use vstd::std_specs::btree::group_btree_axioms;
+            assert(self.inner@ == old_inner@.remove(k));
+            vstd::std_specs::btree::lemma_btree_map_deepview_properties(old_inner);
+            vstd::std_specs::btree::lemma_btree_map_deepview_properties(self.inner);
+            let target = before.remove(o@);
+            assert forall|s: Seq<char>| #[trigger] self@.contains_key(s) <==> target.contains_key(s) by {
+                if self@.contains_key(s) {
+                    let ks = choose|ks: OriginKey|
+                        ks.deep_view() == s && #[trigger] self.inner@.contains_key(ks);
+                    assert(ks != k);
+                    if s == o@ {
+                        echod_types::common::axiom_string_ext(ks.0, k.0);
+                    }
+                    assert(old_inner@.contains_key(ks));
+                }
+                if target.contains_key(s) {
+                    let ks = choose|ks: OriginKey|
+                        ks.deep_view() == s && #[trigger] old_inner@.contains_key(ks);
+                    assert(ks != k);
+                    assert(self.inner@.contains_key(ks));
+                }
+            };
+            assert forall|s: Seq<char>| #[trigger] self@.contains_key(s)
+                implies self@[s] == target[s] by {
+                let ks = choose|ks: OriginKey|
+                    ks.deep_view() == s && #[trigger] self.inner@.contains_key(ks);
+                assert(ks != k);
+                if s == o@ {
+                    echod_types::common::axiom_string_ext(ks.0, k.0);
+                }
+                assert(old_inner@.contains_key(ks));
+                assert(self.inner@[ks] == old_inner@[ks]);
+            };
+            assert(self@ =~= target);
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -119,6 +451,14 @@ impl View for Armed {
     }
 }
 
+#[cfg(verus_keep_ghost)]
+impl DeepView for Armed {
+    type V = AArmed;
+    open spec fn deep_view(&self) -> AArmed {
+        self.view()
+    }
+}
+
 /// A cache entry's identity: the version, and when it was filled. The body
 /// held for it is used only once a conditional read has confirmed the
 /// version is the bucket's.
@@ -136,6 +476,14 @@ impl View for Entry {
     }
 }
 
+#[cfg(verus_keep_ghost)]
+impl DeepView for Entry {
+    type V = AEntry;
+    open spec fn deep_view(&self) -> AEntry {
+        self.view()
+    }
+}
+
 pub struct NodeCore {
     pub id: String,
     pub ttl: u64,
@@ -144,10 +492,10 @@ pub struct NodeCore {
     pub members: Vec<String>,
     /// The node's clock at its last read of the configuration.
     pub last_read: u64,
-    pub cache: StringHashMap<Entry>,
+    pub cache: OriginMap<Entry>,
     /// The deadline key this node last armed for each origin, with the
     /// version it wrote, so a commit on that version removes exactly that one.
-    pub armed: StringHashMap<Armed>,
+    pub armed: OriginMap<Armed>,
 }
 
 #[cfg(verus_keep_ghost)]
@@ -161,8 +509,8 @@ impl View for NodeCore {
             epoch: self.epoch as nat,
             members: self.members.deep_view(),
             last_read: self.last_read as nat,
-            cache: self.cache@.map_values(|e: Entry| e@),
-            armed: self.armed@.map_values(|a: Armed| a@),
+            cache: self.cache@,
+            armed: self.armed@,
         }
     }
 }
@@ -186,10 +534,8 @@ impl NodeCore {
                 members: Seq::empty(), last_read: 0, cache: Map::empty(), armed: Map::empty(),
             }),
     {
-        let n = NodeCore { id, ttl, read_any: false, epoch: 0, members: Vec::new(), last_read: 0, cache: StringHashMap::new(), armed: StringHashMap::new() };
+        let n = NodeCore { id, ttl, read_any: false, epoch: 0, members: Vec::new(), last_read: 0, cache: OriginMap::new(), armed: OriginMap::new() };
         assert(n@.members =~= Seq::<Id>::empty());
-        assert(n@.cache =~= Map::<Origin, AEntry>::empty());
-        assert(n@.armed =~= Map::<Origin, AArmed>::empty());
         n
     }
 
@@ -239,7 +585,7 @@ impl NodeCore {
         ensures final(self)@ == spec_filled(old(self)@, o@, etag@, now as nat),
     {
         let ghost before = self@;
-        self.cache.insert(o.to_string(), Entry { etag, filled_at: now });
+        self.cache.insert(o, Entry { etag, filled_at: now });
         assert(self@.cache =~= before.cache.insert(o@, AEntry { etag: etag@, filled_at: now as nat }));
     }
 
@@ -261,7 +607,7 @@ impl NodeCore {
         match a {
             Some(a) => {
                 let ghost aa = a@;
-                self.armed.insert(o.to_string(), a);
+                self.armed.insert(o, a);
                 assert(self@.armed =~= before.armed.insert(o@, aa));
             }
             None => {

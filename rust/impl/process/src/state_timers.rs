@@ -23,7 +23,9 @@
 
 use vstd::prelude::*;
 use core::cmp::Ordering;
-use std::collections::{BTreeSet, VecDeque};
+use alloc::collections::{BTreeSet, VecDeque};
+use alloc::string::String;
+use alloc::vec::Vec;
 #[cfg(verus_keep_ghost)]
 use vstd::std_specs::iter::IteratorSpec;
 #[cfg(verus_keep_ghost)]

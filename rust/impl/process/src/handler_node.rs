@@ -4,6 +4,8 @@
 //! configuration, and a write of the next epoch when the announced set has
 //! moved. Ownership is the proved core's, over the members it was given.
 
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::prelude::*;
 
 use crate::verified::table::Table;

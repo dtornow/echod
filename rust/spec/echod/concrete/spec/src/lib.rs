@@ -20,11 +20,14 @@
 //! property_proof.rs   their machine-checked proofs
 //! ```
 
+#![cfg_attr(not(test), no_std)]
 #![cfg_attr(
     not(verus_keep_ghost),
     allow(unused_imports, dead_code, unused_variables)
 )]
 #![allow(non_shorthand_field_patterns)]
+
+extern crate alloc;
 
 pub mod state;
 #[cfg(verus_keep_ghost)]

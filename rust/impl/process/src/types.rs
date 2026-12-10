@@ -14,6 +14,8 @@
 //! a sequence, a record of the models as its own view.
 
 
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::prelude::*;
 
 use echod_types::{PromiseRecord, Request, Response, Schedule};

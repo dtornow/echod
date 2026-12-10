@@ -17,6 +17,8 @@
 //! states it, over `StateSpec`. Verus checks each method computes its twin.
 
 
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::prelude::*;
 
 use crate::verified::runtime::copy;

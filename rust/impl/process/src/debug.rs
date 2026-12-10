@@ -12,6 +12,8 @@
 //! protocol's snapshot.
 
 
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::prelude::*;
 
 use crate::concrete::DocumentBody;
@@ -734,7 +736,7 @@ impl State {
         }
         self.timers.wheel = TimerWheel::new();
         self.timers.listing = None;
-        self.timers.backlog = std::collections::VecDeque::new();
+        self.timers.backlog = alloc::collections::VecDeque::new();
         self.timers.loaded_through = None;
         self.timers.closed_through = None;
         self.timers.rediscover_at = None;

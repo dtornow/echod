@@ -3,6 +3,8 @@
 //! Production document execution uses `document`; this adapter keeps the
 //! executable world used by concrete runtime tests beside that implementation.
 
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::prelude::*;
 
 pub use echod_concrete_spec::Config;

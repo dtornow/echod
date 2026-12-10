@@ -4,6 +4,8 @@
 //! Theorem 1: `State::on_event` computes `spec_on_event`. Verus checks it
 //! here, over every method the step reaches.
 
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::prelude::*;
 
 use crate::handler_docs::{Stage, Work};

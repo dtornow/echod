@@ -12,9 +12,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-none
       - uses: Swatinem/rust-cache@v2
       - name: Model dependency boundaries
         run: python3 scripts/check-model-dependencies.py
+      - name: Pure core bare-metal capability lock
+        run: cargo check -p echod-process --target x86_64-unknown-none --locked
       - name: Smoke — 5 seeds, 100 operations each
         if: github.event_name != 'workflow_dispatch'
         run: cargo run --release --locked -p echod-sim -- soak --from 1 --seeds 5 --operations 100

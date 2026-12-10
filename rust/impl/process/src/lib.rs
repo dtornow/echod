@@ -49,9 +49,24 @@
 //! write's condition to the concrete model's `spec_decide`. The runtime
 //! admits a protocol envelope and performs what comes out.
 
+#![cfg_attr(not(test), no_std)]
+// Verus expands `assume_specification` into ghost `unsafe fn` stubs under `verus_keep_ghost`.
+#![cfg_attr(not(verus_keep_ghost), forbid(unsafe_code))]
 // The `verus!` macro writes a destructuring `let` with every field named
 // twice; the lint on that is noise here.
 #![allow(non_shorthand_field_patterns)]
+
+extern crate alloc;
+
+#[allow(unused_imports)]
+pub(crate) mod prelude {
+    pub use alloc::borrow::ToOwned;
+    pub use alloc::boxed::Box;
+    pub use alloc::format;
+    pub use alloc::string::{String, ToString};
+    pub use alloc::vec;
+    pub use alloc::vec::Vec;
+}
 
 // Every module is inside `verus!`: cargo compiles the code, cargo-verus
 // checks that `State::on_event` computes `spec_on_event`.

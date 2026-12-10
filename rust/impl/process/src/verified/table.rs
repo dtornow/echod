@@ -3,6 +3,8 @@
 //! holds; `insert` replaces in place and `remove` takes every entry with
 //! the key, so the map reads the same whatever the order of operations.
 
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::prelude::*;
 
 use super::node::str_eq;

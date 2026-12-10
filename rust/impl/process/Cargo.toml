@@ -18,11 +18,11 @@ echod-cron = { path = "../../comm/cron" }
 rover-spec = { path = "../../spec/rover/spec" }
 rover-exec = { path = "../../spec/rover/exec" }
 echod-types = { path = "../../comm/types" }
-vstd = "=0.0.0-2026-10-11-0230"
-verus_builtin = "=0.0.0-2026-10-11-0230"
+vstd = { version = "=0.0.0-2026-10-11-0230", default-features = false, features = ["alloc"] }
+verus_builtin = { version = "=0.0.0-2026-10-11-0230", default-features = false }
 verus_builtin_macros = "=0.0.0-2026-09-20-0158"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde = { version = "1", default-features = false, features = ["alloc", "derive"] }
+serde_json = { version = "1", default-features = false, features = ["alloc"] }
 
 [package.metadata.verus]
 verify = true

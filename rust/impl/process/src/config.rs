@@ -1,6 +1,8 @@
 //! The dials the core decides with. No flags, no environment: the
 //! executor fills these in from wherever it takes its configuration.
 
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::prelude::*;
 #[cfg(verus_keep_ghost)]
 pub use echod_concrete_spec::state::ProductionConfigV as ConfigSpec;

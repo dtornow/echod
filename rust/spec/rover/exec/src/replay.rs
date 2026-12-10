@@ -5,7 +5,8 @@
 
 use vstd::prelude::*;
 
-use std::collections::BTreeSet;
+use alloc::collections::BTreeSet;
+use alloc::vec::Vec;
 
 #[allow(unused_imports)] // proof-only names are erased by ordinary Rust
 use rover_spec::rover::spec::{

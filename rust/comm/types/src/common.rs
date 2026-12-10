@@ -1,5 +1,10 @@
 //! Shared mathematical declarations and proofs, independent of either model.
+#[cfg(verus_keep_ghost)]
+use alloc::string::String;
+#[cfg(verus_keep_ghost)]
+use alloc::vec::Vec;
 use vstd::prelude::*;
+#[cfg(verus_keep_ghost)]
 use crate::{Tags, Value};
 
 verus! {

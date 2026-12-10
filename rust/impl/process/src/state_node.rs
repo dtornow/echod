@@ -37,6 +37,8 @@
 //! `codec`, plain Rust over serde, stated once each.
 
 
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::prelude::*;
 
 use crate::concrete::store::before;
@@ -604,7 +606,7 @@ pub fn parse_configuration(bytes: &[u8]) -> (r: Configuration)
 #[derive(Debug, Clone, Default)]
 pub struct Membership {
     /// Every node announced within a TTL, as of the last listing.
-    pub nodes: std::collections::BTreeMap<String, Announcement>,
+    pub nodes: alloc::collections::BTreeMap<String, Announcement>,
     /// The epoch read, and its members in order: what ownership is computed over.
     pub epoch: u64,
     pub members: Vec<String>,
@@ -632,6 +634,7 @@ impl Members {
 
 #[cfg(not(verus_keep_ghost))]
 pub mod codec {
+    use crate::prelude::*;
     use super::{Announcement, Configuration};
 
     pub fn announcement_bytes(a: &Announcement) -> Vec<u8> {
@@ -654,6 +657,7 @@ pub mod codec {
 /// Under Verus the bytes are stated, never built: serde is absent there.
 #[cfg(verus_keep_ghost)]
 pub mod codec {
+    use crate::prelude::*;
     use super::{Announcement, Configuration};
 
     pub fn announcement_bytes(_a: &Announcement) -> Vec<u8> {
