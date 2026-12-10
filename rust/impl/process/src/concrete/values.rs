@@ -9,6 +9,8 @@
 //! remain grouped by purpose: object edits and handlers live in `node`, while
 //! byte framing and storage calls live in the process.
 
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::prelude::*;
 
 #[cfg(verus_keep_ghost)]
@@ -415,6 +417,7 @@ pub fn schedules(body: &DocumentBody) -> Vec<Schedule> {
 /// successful parse recovers exactly the stored partial boundaries.
 #[cfg(not(verus_keep_ghost))]
 pub mod codec {
+    use crate::prelude::*;
     use serde::de::DeserializeOwned;
     use serde::Serialize;
 

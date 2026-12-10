@@ -8,6 +8,8 @@
 //! keys, builds the bytes, makes the calls, and brings the answers back;
 //! it takes no decision of its own.
 
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::prelude::*;
 
 use crate::concrete::store::{StoreError, StoreRes};

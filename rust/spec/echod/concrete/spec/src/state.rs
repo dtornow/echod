@@ -1,5 +1,8 @@
 //! state definitions for the concrete model.
 #![allow(unused_imports)]
+use alloc::boxed::Box;
+use alloc::string::String;
+use alloc::vec::Vec;
 use vstd::prelude::*;
 use vstd::contrib::make_spec_type;
 use echod_types::*;
@@ -1348,8 +1351,8 @@ pub struct StoreV {
 }
 
 #[cfg(not(verus_keep_ghost))]
-impl std::fmt::Display for StoreError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl core::fmt::Display for StoreError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
             StoreError::PreconditionFailed => f.write_str("precondition failed"),
             StoreError::Unavailable(m) => write!(f, "store unavailable: {m}"),
@@ -1358,7 +1361,7 @@ impl std::fmt::Display for StoreError {
 }
 
 #[cfg(not(verus_keep_ghost))]
-impl std::error::Error for StoreError {
+impl core::error::Error for StoreError {
 
 }
 }

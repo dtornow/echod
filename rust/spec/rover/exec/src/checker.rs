@@ -4,6 +4,9 @@
 //! checkers accept only after [`super::replay`] independently validates the
 //! certificate.
 
+use alloc::vec;
+use alloc::vec::Vec;
+
 use super::replay::{Action, Certificate, ReplayState};
 use super::{Proc as ExecProc, Spec as ExecSpec};
 use rover_spec::rover::comm::{BoundaryEvent, ProcessEvent, Time};
@@ -427,8 +430,9 @@ pub fn check<M: ExecSpec>(
             }
         }
         if advanced.is_empty() {
+            #[cfg(feature = "std")]
             if std::env::var_os("ROVER_DEBUG").is_some() {
-                eprintln!(
+                std::eprintln!(
                     "Rover history search stopped at visible event {}/{} after exploring {} nodes (direct {}, produced {})",
                     event_index,
                     events.len(),
@@ -437,6 +441,8 @@ pub fn check<M: ExecSpec>(
                     produced_target,
                 );
             }
+            #[cfg(not(feature = "std"))]
+            let _ = (explored, direct_count, produced_target, event_index);
             return None;
         }
         frontier = advanced;

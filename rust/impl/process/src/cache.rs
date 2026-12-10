@@ -8,6 +8,8 @@
 //! computes its `spec_*` over that sequence.
 
 
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::prelude::*;
 
 use crate::document::Loaded;

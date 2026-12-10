@@ -9,6 +9,9 @@ license.workspace = true
 name = "echod_cron"
 path = "src/lib.rs"
 
-[dependencies]
+[dev-dependencies]
 chrono = "0.4"
 cron = "0.12"
+
+[lints.rust]
+unsafe_code = "forbid"

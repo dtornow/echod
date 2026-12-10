@@ -1,5 +1,7 @@
 //! Local trusted realizations used by the concrete executable model.
 
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::prelude::*;
 
 verus! {

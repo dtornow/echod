@@ -4,6 +4,8 @@
 //! words come from the document the step left, which the refusing checks
 //! did not change. The runtime puts the words in the envelope.
 
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::prelude::*;
 
 use crate::concrete::{peek, DocumentBody, Obj};

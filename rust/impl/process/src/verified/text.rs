@@ -3,6 +3,8 @@
 //! `strip_prefix` and the decimal text wrap the standard library and state
 //! what it does.
 
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::prelude::*;
 
 #[cfg(verus_keep_ghost)]

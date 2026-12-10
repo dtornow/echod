@@ -1,5 +1,8 @@
 //! property_proof definitions for the concrete model.
 #![allow(unused_imports)]
+use alloc::boxed::Box;
+use alloc::string::String;
+use alloc::vec::Vec;
 use vstd::prelude::*;
 use crate::state::ProductionTargetData;
 use vstd::contrib::make_spec_type;

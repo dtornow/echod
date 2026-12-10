@@ -1,5 +1,6 @@
 //! Domain payloads shared by the abstract and concrete Rover models.
 
+use alloc::string::String;
 use vstd::prelude::*;
 use crate::{PromiseRecord, Request, Response};
 

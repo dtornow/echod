@@ -9,9 +9,12 @@ license = "MIT"
 name = "rover_exec"
 path = "src/lib.rs"
 
+[features]
+std = []
+
 [dependencies]
 rover-spec = { path = "../spec" }
-vstd = "=0.0.0-2026-10-11-0230"
+vstd = { version = "=0.0.0-2026-10-11-0230", default-features = false, features = ["alloc"] }
 
 [dev-dependencies]
 echod-abstract-spec = { path = "../../echod/abstract/spec" }
@@ -21,4 +24,5 @@ echod-abstract-exec = { path = "../../echod/abstract/exec" }
 verify = true
 
 [lints.rust]
+unsafe_code = "forbid"
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }

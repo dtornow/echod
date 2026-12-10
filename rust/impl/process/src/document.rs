@@ -15,6 +15,8 @@
 //! What the process decides from a document is proved against
 //! those statements.
 
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::prelude::*;
 
 use crate::concrete::{
@@ -188,6 +190,7 @@ pub fn encode_delta(before: &StoredDocument, after: &StoredDocument) -> (r: (Vec
 /// Plain Rust delegates to the shared document codec stated above.
 #[cfg(not(verus_keep_ghost))]
 pub mod codec {
+    use crate::prelude::*;
     use crate::concrete::StoredDocument;
 
     use super::Loaded;
@@ -226,6 +229,7 @@ pub mod codec {
 /// Under Verus the bytes are stated, never built: serde is absent there.
 #[cfg(verus_keep_ghost)]
 pub mod codec {
+    use crate::prelude::*;
     use crate::concrete::StoredDocument;
 
     use super::Loaded;

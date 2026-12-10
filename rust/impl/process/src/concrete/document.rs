@@ -16,6 +16,8 @@
 
 #![cfg_attr(not(verus_keep_ghost), allow(unused_imports))]
 
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::pervasive::VecAdditionalExecFns;
 use vstd::prelude::*;
 

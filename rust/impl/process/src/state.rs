@@ -10,6 +10,8 @@
 //! `handler.rs`: the process computes `spec_on_event`.
 
 
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::prelude::*;
 
 use crate::cache::{Cache, Cached};

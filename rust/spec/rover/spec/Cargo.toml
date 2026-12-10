@@ -10,10 +10,11 @@ name = "rover_spec"
 path = "src/lib.rs"
 
 [dependencies]
-vstd = "=0.0.0-2026-10-11-0230"
+vstd = { version = "=0.0.0-2026-10-11-0230", default-features = false, features = ["alloc"] }
 
 [package.metadata.verus]
 verify = true
 
 [lints.rust]
+unsafe_code = "forbid"
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }

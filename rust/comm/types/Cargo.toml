@@ -11,13 +11,14 @@ path = "src/lib.rs"
 
 [dependencies]
 rover-spec = { path = "../../spec/rover/spec" }
-serde = { version = "1", features = ["derive"] }
-vstd = "=0.0.0-2026-10-11-0230"
-verus_builtin = "=0.0.0-2026-10-11-0230"
+serde = { version = "1", default-features = false, features = ["alloc", "derive"] }
+vstd = { version = "=0.0.0-2026-10-11-0230", default-features = false, features = ["alloc"] }
+verus_builtin = { version = "=0.0.0-2026-10-11-0230", default-features = false }
 verus_builtin_macros = "=0.0.0-2026-09-20-0158"
 
 [package.metadata.verus]
 verify = true
 
 [lints.rust]
+unsafe_code = "forbid"
 unexpected_cfgs = { level = "allow", check-cfg = ['cfg(verus_keep_ghost)', 'cfg(verus_verify_core)'] }

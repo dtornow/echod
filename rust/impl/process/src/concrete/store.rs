@@ -3,6 +3,8 @@
 //! The passive call/outcome algebra and mathematical store transition live in
 //! `echod-concrete-spec`; this module realizes that transition.
 
+#[allow(unused_imports)]
+use crate::prelude::*;
 use vstd::pervasive::VecAdditionalExecFns;
 use vstd::prelude::*;
 

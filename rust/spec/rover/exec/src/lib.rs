@@ -1,5 +1,10 @@
 //! Executable realizations, bounded search, and verified certificate replay.
 
+#![cfg_attr(not(any(test, feature = "std")), no_std)]
+
+extern crate alloc;
+
+use alloc::vec::Vec;
 use vstd::prelude::*;
 
 use rover_spec::rover::comm::{ProcessEvent, Time};
@@ -28,7 +33,7 @@ pub struct ProcResult<P: Proc> {
 
 /// A stateful executable process proved to realize one [`SpecProc`].
 pub trait Proc:
-    Sized + Clone + Eq + std::fmt::Debug + View<V = Self::Spec>
+    Sized + Clone + Eq + core::fmt::Debug + View<V = Self::Spec>
 {
     type Spec: SpecProc;
 

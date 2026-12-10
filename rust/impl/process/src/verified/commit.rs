@@ -14,9 +14,11 @@
 //! written. A fired key armed by another node is not deleted here: it is
 //! collected by the fenced path, a fire that finds nothing due.
 
+use alloc::string::String;
 use vstd::prelude::*;
 
 use super::node::*;
+use super::text::text;
 
 #[cfg(verus_keep_ghost)]
 use super::commit_spec::*;
@@ -82,7 +84,7 @@ impl NodeCore {
             None => false,
             Some(d) => match &previous { Some(p) => p.at != d, None => true },
         };
-        Commit { origin: origin.to_string(), deadline, changed, fired, previous, rearm, armed_now: None }
+        Commit { origin: text(origin), deadline, changed, fired, previous, rearm, armed_now: None }
     }
 
     /// After the write, at version `etag`: remember the key kept with it.
